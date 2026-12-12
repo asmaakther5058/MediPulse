@@ -11,7 +11,11 @@ async function bootstrap() {
   // Comma-separated list, e.g. "http://localhost:5173,https://app.example.com".
   // Unset = allow all origins (development only).
   const origins = process.env.CORS_ORIGINS?.split(',').map((o) => o.trim());
-  app.enableCors(origins?.length ? { origin: origins } : undefined);
+  // exposedHeaders lets browser code read the id set by RequestLoggerMiddleware.
+  app.enableCors({
+    origin: origins?.length ? origins : true,
+    exposedHeaders: ['X-Request-Id'],
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
